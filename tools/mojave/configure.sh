@@ -9,6 +9,7 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 export MACOSX_DEPLOYMENT_TARGET=10.14
 export PKG_CONFIG_LIBDIR="$MOJAVE_DEPS/lib/pkgconfig:$MOJAVE_DEPS/share/pkgconfig"
 export PKG_CONFIG_PATH=""
+bash "$root/tools/mojave/preflight.sh"
 git -C "$root" submodule update --init --recursive
 # Patch only the pinned RawSpeed checkout's explicit deployment guard.
 # Keep all compiler and standard-library requirements intact.
@@ -25,3 +26,5 @@ cmake -S "$root" -B "$root/build-mojave" \
   -DUSE_OPENCL=ON -DUSE_OPENMP=ON \
   "$@" 2>&1 | tee "$root/mojave-configure.log"
 cmake --build "$root/build-mojave" --parallel 2 2>&1 | tee "$root/mojave-build.log"
+cmake --install "$root/build-mojave" 2>&1 | tee "$root/mojave-install.log"
+bash "$root/tools/mojave/audit-binaries.sh" "$root/install-mojave" 2>&1 | tee "$root/mojave-audit.log"
