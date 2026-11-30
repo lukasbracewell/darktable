@@ -1,0 +1,26 @@
+workflows:
+  mojave-intel:
+    name: Darktable Intel Mojave experimental build
+    instance_type: mac_mini_m2
+    max_build_duration: 120
+    scripts:
+      - name: Inspect build host
+        script: |
+          set -eu
+          sw_vers
+          uname -m
+          xcodebuild -version
+          xcrun --show-sdk-path
+          cmake --version
+      - name: Configure and compile
+        script: |
+          set -eu
+          : "${MOJAVE_DEPS:?Provide a prebuilt Intel Mojave-compatible dependency prefix on the runner}"
+          : "${CC:?Provide compatible LLVM C compiler}"
+          : "${CXX:?Provide compatible LLVM C++ compiler}"
+          bash tools/mojave/configure.sh
+    artifacts:
+      - mojave-*.log
+      - build-mojave/CMakeCache.txt
+      - build-mojave/CMakeFiles/CMakeConfigureLog.yaml
+      - install-mojave/**/*
