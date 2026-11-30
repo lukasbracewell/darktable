@@ -66,7 +66,14 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "AppleClang" AND CMAKE_CXX_COMPILER_VERSION VE
   message(SEND_ERROR "XCode (Apple clang) C++ compiler version ${CMAKE_CXX_COMPILER_VERSION} is too old and is unsupported. XCode version 15.2+ is required.")
 endif()
 
-if(CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS 13.5)
+option(DT_EXPERIMENTAL_MOJAVE "Permit experimental Intel macOS 10.14 deployment" OFF)
+if(DT_EXPERIMENTAL_MOJAVE)
+  if(NOT APPLE OR NOT CMAKE_OSX_ARCHITECTURES STREQUAL "x86_64" OR NOT CMAKE_OSX_DEPLOYMENT_TARGET VERSION_EQUAL "10.14")
+    message(FATAL_ERROR "Experimental Mojave target requires Apple x86_64 and deployment target 10.14")
+  endif()
+  message(WARNING "Experimental Mojave target: runtime and dependency compatibility are not certified")
+endif()
+if(NOT DT_EXPERIMENTAL_MOJAVE AND CMAKE_OSX_DEPLOYMENT_TARGET AND CMAKE_OSX_DEPLOYMENT_TARGET VERSION_LESS 13.5)
   message(SEND_ERROR "Targeting OSX version ${CMAKE_OSX_DEPLOYMENT_TARGET} older than 13.5 is unsupported.")
 endif()
 
