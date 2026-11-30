@@ -416,8 +416,9 @@ if(USE_WAYLAND)
   endif()
 endif()
 
+# Mojave uses the existing GTK SDR presenter; modern EDR is not available.
 # the macOS transport: EDR Core Animation layers above GTK's view
-if(APPLE AND GDK_QUARTZ_FOUND)
+if(APPLE AND GDK_QUARTZ_FOUND AND NOT DT_EXPERIMENTAL_MOJAVE)
   include(CheckLanguage)
   check_language(OBJC)
   if(CMAKE_OBJC_COMPILER)
